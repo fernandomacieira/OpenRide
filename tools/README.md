@@ -1,8 +1,9 @@
 # Tools
 
-Future host-side utilities belong here:
+Host-side utilities belong here:
 
 - `capture/`: synchronized waveform capture and labeling;
-- `training/`: deterministic baselines, dataset splitting, and TinyML export.
+- `tinyml/`: synthetic signals and the first deterministic/ML laboratory;
+- `training/`: future physical-data training and TinyML export.
 
-No capture format or ML framework has been selected.
+No physical capture format or embedded ML framework has been selected.

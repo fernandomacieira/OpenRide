@@ -4,6 +4,9 @@
 
 ### Added
 
+- added a host-side TinyML playground with reproducible five-channel synthetic
+  strikes, waveform plots, scale-resistant feature extraction, a
+  dominant-sensor baseline, and logistic-regression evaluation;
 - created the independent OpenRide repository and initial project structure;
 - migrated `OpenRide_Lab_Network_MIDI_v0_1_0` from its temporary OpenSnare
   laboratory location;

@@ -1,7 +1,11 @@
 .DS_Store
+.venv/
+__pycache__/
 *.bin
 *.elf
 *.map
 build/
 data/captures/
 data/models/
+tools/tinyml/data/
+tools/tinyml/reports/
