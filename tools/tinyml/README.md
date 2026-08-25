@@ -18,10 +18,13 @@ python -m pip install -r tools/tinyml/requirements.txt
 ## First experiment
 
 ```bash
-python tools/tinyml/generate_dataset.py
-python tools/tinyml/visualize_hits.py
-python tools/tinyml/train_baseline.py
+python tools/tinyml/generate_dataset.py --difficulty easy
+python tools/tinyml/visualize_hits.py --dataset tools/tinyml/data/synthetic_easy.npz
+python tools/tinyml/train_baseline.py --dataset tools/tinyml/data/synthetic_easy.npz
 ```
+
+Repeat with `medium` and `hard` to increase crosstalk, channel-gain variation,
+noise, and clipping. Run any command with `--help` to see all options.
 
 Generated datasets and reports are ignored by Git. The experiment compares a
 dominant-sensor rule with logistic regression using peak ratios, energy ratios,

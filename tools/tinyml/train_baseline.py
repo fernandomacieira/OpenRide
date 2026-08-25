@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Train and evaluate a simple deterministic baseline and logistic model."""
 
+import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -15,8 +16,11 @@ from simulation import CLASSES
 
 
 ROOT = Path(__file__).resolve().parent
-DATASET = ROOT / "data" / "synthetic_hits.npz"
-OUTPUT = ROOT / "reports" / "confusion_matrix.png"
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, default=ROOT / "data" / "synthetic_easy.npz")
+    parser.add_argument("--output", type=Path)
+    return parser.parse_args()
 
 
 def dominant_sensor_baseline(features):
@@ -25,9 +29,11 @@ def dominant_sensor_baseline(features):
 
 
 def main():
-    if not DATASET.exists():
-        raise SystemExit("Dataset missing. Run generate_dataset.py first.")
-    data = np.load(DATASET)
+    args = parse_args()
+    if not args.dataset.exists():
+        raise SystemExit(f"Dataset missing: {args.dataset}")
+    output = args.output or ROOT / "reports" / f"confusion_{args.dataset.stem}.png"
+    data = np.load(args.dataset)
     features, labels = data["features"], data["labels"]
     train_x, test_x, train_y, test_y = train_test_split(
         features, labels, test_size=0.25, random_state=7, stratify=labels
@@ -49,9 +55,9 @@ def main():
     )
     plt.title("Synthetic held-out confusion matrix")
     plt.tight_layout()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    plt.savefig(OUTPUT, dpi=160)
-    print(f"Saved confusion matrix to {OUTPUT}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(output, dpi=160)
+    print(f"Saved confusion matrix to {output}")
 
 
 if __name__ == "__main__":

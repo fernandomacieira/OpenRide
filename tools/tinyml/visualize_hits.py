@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Plot one synthetic strike from each articulation."""
 
+import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -10,14 +11,19 @@ from simulation import CHANNELS, CLASSES
 
 
 ROOT = Path(__file__).resolve().parent
-DATASET = ROOT / "data" / "synthetic_hits.npz"
-OUTPUT = ROOT / "reports" / "example_hits.png"
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, default=ROOT / "data" / "synthetic_easy.npz")
+    parser.add_argument("--output", type=Path)
+    return parser.parse_args()
 
 
 def main():
-    if not DATASET.exists():
-        raise SystemExit("Dataset missing. Run generate_dataset.py first.")
-    data = np.load(DATASET)
+    args = parse_args()
+    if not args.dataset.exists():
+        raise SystemExit(f"Dataset missing: {args.dataset}")
+    output = args.output or ROOT / "reports" / f"example_{args.dataset.stem}.png"
+    data = np.load(args.dataset)
     labels = data["labels"]
     waveforms = data["waveforms"]
     sample_rate = int(data["sample_rate_hz"])
@@ -34,9 +40,9 @@ def main():
     axes[0].legend(ncol=len(CHANNELS), fontsize=8)
     axes[-1].set_xlabel("Time (ms)")
     figure.tight_layout()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(OUTPUT, dpi=160)
-    print(f"Saved plot to {OUTPUT}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, dpi=160)
+    print(f"Saved plot to {output}")
 
 
 if __name__ == "__main__":

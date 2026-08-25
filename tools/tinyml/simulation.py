@@ -15,6 +15,14 @@ CLASSES = ("bell", "bow", "edge")
 class SimulationConfig:
     sample_rate_hz: int = 8_000
     sample_count: int = 128
+    difficulty: str = "easy"
+
+
+DIFFICULTY = {
+    "easy": {"separation": 1.00, "gain_sigma": 0.16, "noise": 0.012, "clip": 0.00},
+    "medium": {"separation": 0.68, "gain_sigma": 0.28, "noise": 0.028, "clip": 0.12},
+    "hard": {"separation": 0.42, "gain_sigma": 0.42, "noise": 0.055, "clip": 0.28},
+}
 
 
 def _base_coupling(label: str, rng: np.random.Generator) -> np.ndarray:
@@ -36,10 +44,18 @@ def simulate_hit(
     """Return one synthetic strike as [channel, sample]."""
     if label not in CLASSES:
         raise ValueError(f"Unknown label: {label}")
+    if config.difficulty not in DIFFICULTY:
+        raise ValueError(f"Unknown difficulty: {config.difficulty}")
 
+    profile = DIFFICULTY[config.difficulty]
     t = np.arange(config.sample_count) / config.sample_rate_hz
     coupling = _base_coupling(label, rng)
-    coupling *= rng.lognormal(mean=0.0, sigma=0.16, size=len(CHANNELS))
+    common_coupling = np.full(len(CHANNELS), np.mean(coupling))
+    separation = profile["separation"]
+    coupling = separation * coupling + (1.0 - separation) * common_coupling
+    coupling *= rng.lognormal(
+        mean=0.0, sigma=profile["gain_sigma"], size=len(CHANNELS)
+    )
     intensity = rng.uniform(0.35, 1.0)
     signals = np.empty((len(CHANNELS), config.sample_count), dtype=np.float32)
 
@@ -53,8 +69,12 @@ def simulate_hit(
         wave[:delay] = 0.0
         wave = np.roll(wave, delay)
         polarity = rng.choice((-1.0, 1.0))
-        noise = rng.normal(0.0, 0.012, config.sample_count)
-        signals[channel] = polarity * intensity * coupling[channel] * wave + noise
+        noise = rng.normal(0.0, profile["noise"], config.sample_count)
+        signal = polarity * intensity * coupling[channel] * wave + noise
+        if rng.random() < profile["clip"]:
+            limit = rng.uniform(0.22, 0.55)
+            signal = np.clip(signal, -limit, limit)
+        signals[channel] = signal
 
     return signals
 
@@ -70,12 +90,13 @@ def extract_features(signals: np.ndarray) -> np.ndarray:
     return np.concatenate((peak_ratios, energy_ratios, relative_arrival)).astype(np.float32)
 
 
-def make_dataset(samples_per_class: int, seed: int = 42):
+def make_dataset(samples_per_class: int, seed: int = 42, difficulty: str = "easy"):
     rng = np.random.default_rng(seed)
+    config = SimulationConfig(difficulty=difficulty)
     waveforms, features, labels = [], [], []
     for label in CLASSES:
         for _ in range(samples_per_class):
-            hit = simulate_hit(label, rng)
+            hit = simulate_hit(label, rng, config)
             waveforms.append(hit)
             features.append(extract_features(hit))
             labels.append(label)
