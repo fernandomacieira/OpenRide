@@ -140,6 +140,46 @@ void drawCenteredText(const String& text, int16_t baselineY) {
   display.print(text);
 }
 
+String fitStatusText(const String& text, size_t maximumCharacters) {
+  if (text.length() <= maximumCharacters) {
+    return text;
+  }
+  if (maximumCharacters <= 3) {
+    return text.substring(0, maximumCharacters);
+  }
+  return text.substring(0, maximumCharacters - 3) + "...";
+}
+
+uint8_t networkSignalBars() {
+  if (!stationConnected) {
+    return 4;
+  }
+
+  const int32_t rssi = WiFi.RSSI();
+  if (rssi >= -55) return 4;
+  if (rssi >= -67) return 3;
+  if (rssi >= -75) return 2;
+  return 1;
+}
+
+void drawNetworkSignal(uint8_t activeBars) {
+  constexpr int16_t firstX = 110;
+  constexpr int16_t bottomY = 14;
+  constexpr int16_t barWidth = 2;
+
+  for (uint8_t index = 0; index < 4; ++index) {
+    const int16_t height = 3 + index * 3;
+    const int16_t x = firstX + index * 5;
+    if (index < activeBars) {
+      display.fillRect(x, bottomY - height + 1, barWidth, height,
+                       SSD1306_WHITE);
+    } else {
+      display.drawRect(x, bottomY - height + 1, barWidth, height,
+                       SSD1306_WHITE);
+    }
+  }
+}
+
 void showNetworkInfo(const String& networkLabel,
                      const String& networkName,
                      const IPAddress& ipAddress) {
@@ -152,16 +192,18 @@ void showNetworkInfo(const String& networkLabel,
 
   display.setFont();
   display.setTextSize(1);
-  drawCenteredText("OpenRide", 0);
-  display.drawFastHLine(14, 10, OLED_WIDTH - 28, SSD1306_WHITE);
+  display.setCursor(0, 4);
+  display.print(fitStatusText(networkName, 17));
+  drawNetworkSignal(networkSignalBars());
+
+  drawCenteredText("OpenRide", 18);
 
   display.setFont(&FreeSans9pt7b);
   display.setTextSize(1);
-  drawCenteredText(ipAddress.toString(), 29);
+  drawCenteredText(ipAddress.toString(), 43);
 
   display.setFont();
   display.setTextSize(1);
-  drawCenteredText(networkLabel + " " + networkName, 39);
   if (networkLabel == "Setup") {
     drawCenteredText(String("Password: ") + AP_PASSWORD, 53);
   } else {

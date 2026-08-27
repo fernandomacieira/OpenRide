@@ -17,6 +17,8 @@ firmware or its laboratory candidate.
   on GPIO 4 and assigned to Bow Tip;
 - persistent setup access point, home Wi-Fi, `/ping`, configuration page, OLED
   network display, and native USB MIDI inherited from OpenSnare v0.4.0.
+- bicolor OLED layout with the network name and signal indicator in the top
+  status band, plus OpenRide, IP, and access details below.
 
 The initial direct-mapping defaults follow the EZdrummer 3 Main Room standard
 layout: Bow Tip 29, Edge 52, Bell 53, and Muted Hit 54. EZdrummer e-drum presets
@@ -49,9 +51,10 @@ been validated on the OpenRide hardware.
 
 - Source adaptation: completed.
 - Arduino-ESP32 3.3.11 compile: completed without reported warnings.
-- Build size: 1,101,435 bytes flash (35% of the selected 3 MB application
+- Build size: 1,102,015 bytes flash (35% of the selected 3 MB application
   partition); 83,692 bytes globals (25%).
-- Upload and OpenRide hardware testing: pending.
+- Upload to an ESP32-S3 revision 0.2 with 8 MB embedded PSRAM: completed.
+- OLED, Wi-Fi, web, USB MIDI, and functional hardware testing: pending.
 - PCB, five piezo inputs, zone classification, choke electrode, and trigger
   tuning: pending physical hardware.
 
